@@ -1,5 +1,6 @@
 import json
 import uuid
+from contextlib import asynccontextmanager
 
 import structlog
 from fastapi import Depends, FastAPI, HTTPException
@@ -11,7 +12,16 @@ from db.engine import get_engine, get_session_factory
 
 logger = structlog.get_logger()
 
-app = FastAPI(title="HF Paper Trend Analyst", version="0.2.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    from app.scheduler import start, stop
+    start()
+    yield
+    stop()
+
+
+app = FastAPI(title="HF Paper Trend Analyst", version="0.2.0", lifespan=lifespan)
 
 
 @app.post("/analyze", response_model=TrendReport)
@@ -154,6 +164,35 @@ async def search_papers(req: PaperSearchRequest) -> list[PaperSearchResult]:
     except Exception as exc:
         logger.error("api.search_error", error=str(exc))
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.get("/scheduler/status")
+async def scheduler_status() -> dict:
+    """Xem trạng thái và lịch chạy các scheduled jobs."""
+    from app.scheduler import _scheduler
+    if not _scheduler or not _scheduler.running:
+        return {"running": False, "jobs": []}
+    jobs = []
+    for job in _scheduler.get_jobs():
+        jobs.append({
+            "id": job.id,
+            "name": job.name,
+            "next_run": str(job.next_run_time) if job.next_run_time else None,
+        })
+    return {"running": True, "jobs": jobs}
+
+
+@app.post("/scheduler/run/{job_id}")
+async def scheduler_run_now(job_id: str) -> dict:
+    """Trigger một job ngay lập tức (dùng để test hoặc catch-up thủ công)."""
+    from app.scheduler import _scheduler
+    if not _scheduler:
+        raise HTTPException(status_code=503, detail="Scheduler not running")
+    job = _scheduler.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found")
+    job.modify(next_run_time=__import__("datetime").datetime.now(__import__("datetime").timezone.utc))
+    return {"triggered": job_id, "name": job.name}
 
 
 @app.get("/health")
