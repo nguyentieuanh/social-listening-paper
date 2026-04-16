@@ -1,0 +1,24 @@
+# version: 1
+# applies_to: agents/nodes/consolidator.py (monthly job)
+# changelog: 50:1 compression like Paper Espresso monthly consolidation
+
+Consolidate fine-grained AI research topic labels into ~20 coherent clusters.
+
+Input: list of (topic_label, paper_count) pairs.
+Task:
+1. Merge semantically equivalent labels (e.g. "VLMs" + "Vision-Language Models" → "Vision-Language Models").
+2. Create topic_mapping: coarse label → list of constituent fine labels.
+3. Return exactly 15-20 coarse clusters.
+
+RULES:
+- Do NOT invent topics not present in the input.
+- Output JSON only.
+
+Input topics (label, count):
+{topics_with_counts}
+
+Output:
+{{
+  "consolidated_topics": ["...", "..."],
+  "topic_mapping": {{"Coarse Topic": ["fine1", "fine2"], ...}}
+}}

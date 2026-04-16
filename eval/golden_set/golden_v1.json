@@ -1,0 +1,51 @@
+[
+  {
+    "id": "gs_001",
+    "granularity": "monthly",
+    "date_ref": "2025-07",
+    "expected_top_topics": [
+      "Reinforcement Learning",
+      "Vision-Language Models",
+      "LLM Agents"
+    ],
+    "expected_lifecycle": {
+      "Reinforcement Learning": "peak_of_inflated_expectations",
+      "Diffusion Models": "trough_of_disillusionment",
+      "Vision-Language Models": "trough_of_disillusionment"
+    },
+    "high_novelty_papers": [],
+    "notes": "Paper Espresso confirms RL surge mid-2025 driven by GRPO/RLVR"
+  },
+  {
+    "id": "gs_002",
+    "granularity": "daily",
+    "date_ref": "2026-04-16",
+    "expected_top_topics": [
+      "LLM Reasoning",
+      "Multimodal Models",
+      "Efficient Training"
+    ],
+    "expected_lifecycle": {
+      "LLM Reasoning": "peak_of_inflated_expectations",
+      "Mixture of Experts": "slope_of_enlightenment"
+    },
+    "high_novelty_papers": [],
+    "notes": "Baseline daily eval for system smoke test"
+  },
+  {
+    "id": "gs_003",
+    "granularity": "weekly",
+    "date_ref": "2026-W15",
+    "expected_top_topics": [
+      "Retrieval Augmented Generation",
+      "Code Generation",
+      "Safety and Alignment"
+    ],
+    "expected_lifecycle": {
+      "Retrieval Augmented Generation": "plateau_of_productivity",
+      "Safety and Alignment": "slope_of_enlightenment"
+    },
+    "high_novelty_papers": [],
+    "notes": "Weekly granularity coverage"
+  }
+]
