@@ -39,9 +39,14 @@ async def analyze(
     )
 
     # ── Cache lookup ──────────────────────────────────────────────────────────
-    # Cache key includes ":gh" suffix when GitHub token is present so that
-    # HF-only and HF+GitHub results are stored separately.
-    cache_date_ref = req.date_ref + (":gh" if req.github_token else "")
+    # Cache key encodes all factors that produce different results:
+    #   ":gh"  — GitHub token present (HF-only vs HF+GitHub)
+    #   ":nollm" — LLM insights disabled (rule-based vs LLM synthesis)
+    cache_date_ref = req.date_ref
+    if req.github_token:
+        cache_date_ref += ":gh"
+    if not req.use_llm:
+        cache_date_ref += ":nollm"
 
     try:
         from db.repositories.report_cache_repo import ReportCacheRepository
